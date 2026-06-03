@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cricket Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:       #0a0d14;
+    --surface:  #111623;
+    --panel:    #161d2e;
+    --border:   #1f2d4a;
+    --accent:   #f5c518;
+    --green:    #22c55e;
+    --red:      #ef4444;
+    --blue:     #3b82f6;
+    --orange:   #f97316;
+    --purple:   #a855f7;
+    --cyan:     #06b6d4;
+    --text:     #e8eaf0;
+    --muted:    #6b7a99;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    min-height: 100vh;
+    padding: 16px;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 50% 0%, rgba(245,197,24,.06) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,.02) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,.02) 40px);
+  }
+
+  h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  /* ── Status bar ── */
+  #status {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    min-height: 38px;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* ── Settings grid ── */
+  .settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-group label { font-size: 0.72rem; font-weight: 600; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .field-group input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: border-color .2s;
+  }
+  .field-group input:focus { outline: none; border-color: var(--accent); }
+
+  /* ── Innings badge ── */
+  #inningBadge {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    padding: 3px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--green);
+    background: rgba(34,197,94,.1);
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* ── Target display ── */
+  #targetRow {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: rgba(239,68,68,.08);
+    border: 1px solid rgba(239,68,68,.3);
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  #targetDisplay {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--red);
+    text-transform: uppercase;
+  }
+
+  /* ── Set Overs row ── */
+  .overs-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .overs-row input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    width: 80px;
+    text-align: center;
+  }
+  .overs-row input:focus { outline: none; border-color: var(--accent); }
+  .overs-row label { font-size: 0.78rem; font-weight: 600; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .btn-set-overs {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 2px solid var(--accent);
+    background: rgba(245,197,24,.1);
+    color: var(--accent);
+    cursor: pointer;
+    transition: all .15s;
+    text-transform: uppercase;
+  }
+  .btn-set-overs:hover { background: rgba(245,197,24,.2); }
+
+  /* ── Active batsman toggle ── */
+  .bat-row {
+    display: flex; align-items: center; gap: 8px; margin-top: 10px;
+  }
+  .bat-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; min-width: 80px; }
+  .bat-toggle {
+    padding: 5px 18px;
+    border-radius: 20px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .bat-toggle.active-bat {
+    border-color: var(--green);
+    background: rgba(34,197,94,.15);
+    color: var(--green);
+  }
+
+  /* ── Run buttons ── */
+  #mainButtons { transition: opacity .25s; }
+  #mainButtons.dimmed { opacity: .3; pointer-events: none; }
+
+  .btn-group {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .run-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    padding: 18px 4px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    transition: all .15s;
+    letter-spacing: 0.02em;
+    position: relative;
+    overflow: hidden;
+  }
+  .run-btn::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.12); opacity: 0; transition: opacity .1s; }
+  .run-btn:active::after { opacity: 1; }
+
+  .run-btn[data-runs="0"]  { background: #1a2033; color: #8899bb; border-color: #1f2d4a; }
+  .run-btn[data-runs="1"]  { background: #0f2a1a; color: var(--green);  border-color: #1a4a2a; }
+  .run-btn[data-runs="2"]  { background: #0f1f2a; color: var(--cyan);   border-color: #1a3a4a; }
+  .run-btn[data-runs="3"]  { background: #1a1f0f; color: #a3e635;       border-color: #2a3a1a; }
+  .run-btn[data-runs="4"]  { background: #1a1500; color: var(--accent);  border-color: #3a2800; }
+  .run-btn[data-runs="5"]  { background: #1a0f0f; color: var(--orange);  border-color: #3a1a0f; }
+  .run-btn[data-runs="6"]  { background: #1a0020; color: var(--purple);  border-color: #3a0040; }
+
+  .run-btn:hover { transform: translateY(-2px); filter: brightness(1.2); }
+  .run-btn:active { transform: translateY(0); }
+
+  /* ── Extra / action buttons ── */
+  .extra-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .extra-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 14px 6px;
+    border-radius: 8px;
+    border: 2px solid;
+    cursor: pointer;
+    transition: all .15s;
+    text-transform: uppercase;
+  }
+  .extra-btn:hover { transform: translateY(-2px); filter: brightness(1.2); }
+  .extra-btn:active { transform: translateY(0); }
+
+  #btn_WIDE   { background: rgba(6,182,212,.1);  border-color: var(--cyan);   color: var(--cyan); }
+  #btn_NOBALL { background: rgba(249,115,22,.1);  border-color: var(--orange); color: var(--orange); }
+  #btn_LEG_BYE{ background: rgba(168,85,247,.1);  border-color: var(--purple); color: var(--purple); }
+  #btn_BYE    { background: rgba(59,130,246,.1);  border-color: var(--blue);   color: var(--blue); }
+  #btn_WICKET { background: rgba(239,68,68,.15);  border-color: var(--red);    color: var(--red); }
+  #btn_UNDO   { background: rgba(107,122,153,.1); border-color: var(--muted);  color: var(--muted); }
+  #btn_RESET  { background: rgba(239,68,68,.08);  border-color: #7a1010;       color: #ee6666; }
+
+  /* ── Extra run picker overlay ── */
+  #extraRunPicker {
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    animation: slideIn .2s ease;
+  }
+  #extraRunPicker.hidden { display: none; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  #extraLabel {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .extra-run-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .extra-run-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    padding: 14px 4px;
+    border-radius: 8px;
+    background: var(--panel);
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .extra-run-btn:hover  { background: rgba(245,197,24,.15); transform: translateY(-2px); }
+  .extra-run-btn:active { transform: translateY(0); }
+
+  #btn_cancel_extra {
+    width: 100%;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 8px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+    text-transform: uppercase;
+  }
+  #btn_cancel_extra:hover { border-color: var(--red); color: var(--red); }
+
+  /* ── Stats tables ── */
+  .stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  .stats-table th {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .stats-table td {
+    padding: 5px 6px;
+    border-bottom: 1px solid rgba(31,45,74,.5);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .stats-table tr:last-child td { border-bottom: none; }
+  .stats-table tr:hover td { background: rgba(255,255,255,.02); }
+
+  /* ── Scoreboard link ── */
+  .open-link {
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(245,197,24,.08);
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background .2s;
+  }
+  .open-link:hover { background: rgba(245,197,24,.15); }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<h1>🏏 Cricket Admin</h1>
+
+<div id="status">Ready — make your first delivery</div>
+
+<!-- Extra run picker -->
+<div id="extraRunPicker" class="hidden">
+  <div id="extraLabel">Select runs:</div>
+  <div class="extra-run-row" id="extraRunRow">
+    <button class="extra-run-btn" data-runs="0">0</button>
+    <button class="extra-run-btn" data-runs="1">+1</button>
+    <button class="extra-run-btn" data-runs="2">+2</button>
+    <button class="extra-run-btn" data-runs="3">+3</button>
+    <button class="extra-run-btn" data-runs="4">+4</button>
+    <button class="extra-run-btn" data-runs="5">+5</button>
+    <button class="extra-run-btn" data-runs="6">+6</button>
+  </div>
+  <button id="btn_cancel_extra">✕ Cancel</button>
+</div>
+
+<!-- New bowler overlay -->
+<div id="newBowlerOverlay" class="hidden" style="
+  background: var(--surface); border: 2px solid var(--green);
+  border-radius: 12px; padding: 18px; margin-bottom: 14px; animation: slideIn .2s ease;">
+  <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:800;
+    color:var(--green);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">
+    ⚡ Over Complete — New Bowler
+  </div>
+  <div style="font-size:0.78rem;color:var(--muted);font-weight:600;letter-spacing:0.06em;margin-bottom:12px;">
+    Strike rotated. Enter the new bowler's name to continue.
+    (Re-enter a previous bowler's name to restore their figures.)
+  </div>
+  <div class="field-group" style="margin-bottom:10px;">
+    <label>New Bowler Name</label>
+    <input type="text" id="newBowlerInput" placeholder="e.g. RAVI KUMAR"
+      style="font-size:1.1rem;text-transform:uppercase;" />
+  </div>
+  <button onclick="confirmNewBowler()" style="
+    width:100%;font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:800;
+    letter-spacing:0.1em;padding:12px;border-radius:8px;border:2px solid var(--green);
+    background:rgba(34,197,94,.15);color:var(--green);cursor:pointer;
+    text-transform:uppercase;transition:all .15s;">
+    ✓ Confirm New Bowler
+  </button>
+</div>
+
+<!-- New batsman overlay -->
+<div id="newBatsmanOverlay" class="hidden" style="
+  background: var(--surface); border: 2px solid var(--red);
+  border-radius: 12px; padding: 18px; margin-bottom: 14px; animation: slideIn .2s ease;">
+  <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:800;
+    color:var(--red);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">
+    🔴 Wicket — New Batsman
+  </div>
+  <div style="font-size:0.78rem;color:var(--muted);font-weight:600;letter-spacing:0.06em;margin-bottom:12px;">
+    Batsman dismissed. Enter the incoming batsman's name.
+  </div>
+  <div class="field-group" style="margin-bottom:10px;">
+    <label>Incoming Batsman</label>
+    <input type="text" id="newBatsmanInput" placeholder="e.g. ROHIT K"
+      style="font-size:1.1rem;text-transform:uppercase;" />
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+    <button id="btn_cancel_batsman" style="
+      font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;
+      letter-spacing:0.12em;padding:12px;border-radius:8px;border:1px solid var(--border);
+      background:transparent;color:var(--muted);cursor:pointer;text-transform:uppercase;">
+      ✕ Cancel
+    </button>
+    <button id="btn_confirm_batsman" style="
+      font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:800;
+      letter-spacing:0.1em;padding:12px;border-radius:8px;border:2px solid var(--red);
+      background:rgba(239,68,68,.15);color:var(--red);cursor:pointer;text-transform:uppercase;">
+      ✓ Confirm
+    </button>
+  </div>
+</div>
+
+<!-- ── Settings ── -->
+<div class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+    <div class="card-title" style="margin-bottom:0">Match Settings</div>
+    <span id="inningBadge">1st INNINGS</span>
+  </div>
+
+  <!-- 2nd innings target row -->
+  <div id="targetRow">
+    <span style="font-size:1rem;">🎯</span>
+    <span id="targetDisplay"></span>
+  </div>
+
+  <div class="settings-grid">
+    <div class="field-group">
+      <label>Team 1 (Batting)</label>
+      <input type="text" class="editable-name" data-field="team1" value="SAN" />
+    </div>
+    <div class="field-group">
+      <label>Team 2</label>
+      <input type="text" class="editable-name" data-field="team2" value="SAR" />
+    </div>
+    <div class="field-group">
+      <label>Batsman 1</label>
+      <input type="text" class="editable-name" data-field="batsman1" value="SURESH S" />
+    </div>
+    <div class="field-group">
+      <label>Batsman 2</label>
+      <input type="text" class="editable-name" data-field="batsman2" value="KAMLESH S" />
+    </div>
+    <div class="field-group" style="grid-column:1/-1">
+      <label>Bowler</label>
+      <input type="text" class="editable-name" data-field="bowler" value="PRAVEEN" />
+    </div>
+  </div>
+
+  <!-- Set overs -->
+  <div class="overs-row">
+    <label>Total Overs</label>
+    <input type="number" id="setOversInput" placeholder="∞" min="1" max="50" />
+    <button class="btn-set-overs" id="btn_set_overs">Set</button>
+    <span style="font-size:0.75rem;color:var(--muted);">Leave blank = unlimited</span>
+  </div>
+
+  <div class="bat-row">
+    <span class="bat-label">On Strike:</span>
+    <button class="bat-toggle" data-bat="1">BAT 1</button>
+    <button class="bat-toggle" data-bat="2">BAT 2</button>
+  </div>
+</div>
+
+<!-- ── Run buttons ── -->
+<div id="mainButtons">
+  <div class="card">
+    <div class="card-title">Runs (Legal Delivery)</div>
+    <div class="btn-group">
+      <button class="run-btn" data-runs="0">0</button>
+      <button class="run-btn" data-runs="1">+1</button>
+      <button class="run-btn" data-runs="2">+2</button>
+      <button class="run-btn" data-runs="3">+3</button>
+      <button class="run-btn" data-runs="4">+4</button>
+      <button class="run-btn" data-runs="5">+5</button>
+      <button class="run-btn" data-runs="6">+6</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Extras &amp; Events (then choose runs)</div>
+    <div class="extra-group">
+      <button class="extra-btn" id="btn_WIDE">Wide</button>
+      <button class="extra-btn" id="btn_NOBALL">No Ball</button>
+      <button class="extra-btn" id="btn_LEG_BYE">Leg Bye</button>
+      <button class="extra-btn" id="btn_BYE">Bye</button>
+      <button class="extra-btn" id="btn_WICKET">Wicket 🔴</button>
+      <button class="extra-btn" id="btn_UNDO">↩ Undo</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Danger Zone</div>
+    <button class="extra-btn" id="btn_RESET" style="width:100%">⚠ Reset Match</button>
+  </div>
+</div>
+
+<!-- ── Dismissed Batsmen Log ── -->
+<div class="card">
+  <div class="card-title">🔴 Dismissed Batsmen</div>
+  <table class="stats-table">
+    <thead>
+      <tr>
+        <th>Batsman</th>
+        <th>Runs</th>
+        <th>Balls</th>
+        <th>Out at</th>
+      </tr>
+    </thead>
+    <tbody id="dismissedBody">
+      <tr><td colspan="4" style="color:var(--muted);text-align:center;padding:8px;font-size:0.8rem;">No dismissals yet</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ── Bowler Stats Log ── -->
+<div class="card">
+  <div class="card-title">🎳 Bowler Figures</div>
+  <table class="stats-table">
+    <thead>
+      <tr>
+        <th>Bowler</th>
+        <th>Figures</th>
+        <th>Overs</th>
+        <th>Econ</th>
+      </tr>
+    </thead>
+    <tbody id="bowlerBody">
+      <tr><td colspan="4" style="color:var(--muted);text-align:center;padding:8px;font-size:0.8rem;">No completed overs yet</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<a class="open-link" href="scoreboard.html" target="_blank">↗ Open Scoreboard in New Tab</a>
+
+<script src="admin.js"></script>
+</body>
+</html>
