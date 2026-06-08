@@ -21,6 +21,7 @@
     --score-bg:     #0e2a0e;
     --score-border: #1aaa55;
     --red:          #cc2222;
+    --win-gold:     #ffd700;
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -55,34 +56,10 @@
     background: linear-gradient(90deg, transparent, var(--purple-light), var(--gold), var(--purple-light), transparent);
   }
 
-  /* ── Team side panels ── */
-  .team-side {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
-    padding: 10px 6px;
-    min-width: 32px;
-  }
-  .team-side.left  { transform: rotate(180deg); border-right: 1px solid rgba(123,47,232,.3); }
-  .team-side.right { border-left:  1px solid rgba(123,47,232,.3); }
-
-  .team-side-name {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 900;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--gold);
-    text-shadow: 0 0 12px rgba(245,197,24,.5);
-    white-space: nowrap;
-  }
-
   /* ── Main row (top row of scoreboard) ── */
   .main-row {
     display: grid;
-    grid-template-columns: 32px 200px 1fr auto 1fr 200px 32px;
+    grid-template-columns: 220px 1fr 220px;
     align-items: stretch;
     padding: 0;
     gap: 0;
@@ -98,26 +75,32 @@
   .batsman-section {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    padding: 10px 8px 6px;
+    gap: 4px;
+    padding: 8px 10px;
+    justify-content: center;
   }
 
   .batsman-row {
     display: flex;
-    align-items: baseline;
-    gap: 6px;
-    padding: 3px 6px;
-    border-radius: 4px;
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+    padding: 5px 8px;
+    border-radius: 6px;
     transition: background .3s;
+    min-width: 0;
+    border: 1px solid rgba(123,47,232,.15);
+    background: rgba(255,255,255,.02);
   }
   .batsman-row.on-strike {
     background: rgba(245,197,24,.08);
+    border-color: var(--gold);
     border-left: 3px solid var(--gold);
   }
   .batsman-row:not(.on-strike) { border-left: 3px solid transparent; }
 
   .bat-name {
-    font-size: 1rem;
+    font-size: 0.82rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     color: var(--text-bright);
@@ -126,6 +109,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
   }
 
   .bat-runs {
@@ -134,23 +118,29 @@
     font-weight: 600;
     color: var(--gold);
     line-height: 1;
-    min-width: 32px;
+    margin-left: 8px;
+    flex-shrink: 0;
   }
 
   .bat-balls {
-    font-size: 0.8rem;
+    font-size: 0.72rem;
     color: var(--text-dim);
     font-weight: 600;
     background: rgba(255,255,255,.06);
     border-radius: 3px;
     padding: 1px 5px;
     line-height: 1.4;
+    margin-left: 4px;
+    flex-shrink: 0;
   }
 
   /* ── Centre section ── */
   .centre {
     text-align: center;
-    padding: 10px 8px 6px;
+    padding: 8px 8px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .vs-teams {
@@ -218,6 +208,65 @@
     font-size: 1.1rem;
     font-weight: 700;
     color: #ff4444;
+  }
+
+  /* ── WIN DISPLAY — replaces the score block ── */
+  #winDisplay {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 0 4px;
+    animation: winEntrance .6s cubic-bezier(.22,1,.36,1) both;
+  }
+
+  @keyframes winEntrance {
+    from { opacity: 0; transform: scale(.92); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .win-team-name {
+    font-family: 'Teko', sans-serif;
+    font-size: 3.2rem;
+    font-weight: 700;
+    line-height: 0.95;
+    color: var(--win-gold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-shadow:
+      0 0 30px rgba(255,215,0,.9),
+      0 0 60px rgba(255,215,0,.4),
+      0 2px 0 rgba(0,0,0,.5);
+    animation: winPulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes winPulse {
+    0%, 100% { text-shadow: 0 0 30px rgba(255,215,0,.9), 0 0 60px rgba(255,215,0,.4), 0 2px 0 rgba(0,0,0,.5); }
+    50%       { text-shadow: 0 0 50px rgba(255,215,0,1),  0 0 100px rgba(255,215,0,.7), 0 2px 0 rgba(0,0,0,.5); }
+  }
+
+  .win-result-line {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 0.22em;
+    color: var(--green-light);
+    text-transform: uppercase;
+    margin-top: 2px;
+    text-shadow: 0 0 10px rgba(34,221,102,.6);
+  }
+
+  /* Trophy icons flanking win name */
+  .win-trophy {
+    font-size: 1rem;
+    display: inline-block;
+    animation: trophySpin 3s ease-in-out infinite;
+    margin: 0 4px;
+    vertical-align: middle;
+  }
+  @keyframes trophySpin {
+    0%, 100% { transform: rotate(-8deg) scale(1); }
+    50%       { transform: rotate(8deg)  scale(1.15); }
   }
 
   /* ── Bowler column (right side) ── */
@@ -321,6 +370,193 @@
   }
   .score-flash { animation: scorePulse .5s ease; }
 
+  /* ── SIX animation overlay ── */
+  #sixOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    background: rgba(0,0,0,.45);
+  }
+  #sixOverlay.visible {
+    display: flex;
+    animation: sixFadeOut 5s ease forwards;
+  }
+  .six-text {
+    font-family: 'Teko', sans-serif;
+    font-size: 9rem;
+    font-weight: 700;
+    color: var(--purple-light);
+    text-shadow:
+      0 0 40px rgba(123,47,232,1),
+      0 0 80px rgba(123,47,232,.7),
+      0 4px 0 rgba(0,0,0,.6);
+    letter-spacing: 0.08em;
+    animation: sixZoom 5s ease forwards;
+    user-select: none;
+  }
+  @keyframes sixZoom {
+    0%   { opacity: 0;   transform: scale(0.3); }
+    12%  { opacity: 1;   transform: scale(1.12); }
+    22%  { opacity: 1;   transform: scale(1); }
+    75%  { opacity: 1;   transform: scale(1); }
+    100% { opacity: 0;   transform: scale(1.3); }
+  }
+  @keyframes sixFadeOut {
+    0%   { background: rgba(0,0,0,.45); }
+    75%  { background: rgba(0,0,0,.45); }
+    100% { background: rgba(0,0,0,0); }
+  }
+
+  /* ── FOUR! animation overlay ── */
+  #fourOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    background: rgba(0,0,0,.35);
+  }
+  #fourOverlay.visible {
+    display: flex;
+    animation: fourFadeOut 3.5s ease forwards;
+  }
+  .four-text {
+    font-family: 'Teko', sans-serif;
+    font-size: 9rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-shadow:
+      0 0 40px rgba(245,197,24,1),
+      0 0 80px rgba(245,197,24,.7),
+      0 4px 0 rgba(0,0,0,.6);
+    letter-spacing: 0.08em;
+    animation: fourZoom 3.5s ease forwards;
+    user-select: none;
+  }
+  @keyframes fourZoom {
+    0%   { opacity: 0; transform: scale(0.3) rotate(-5deg); }
+    12%  { opacity: 1; transform: scale(1.1) rotate(2deg); }
+    22%  { opacity: 1; transform: scale(1) rotate(0deg); }
+    75%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.2); }
+  }
+  @keyframes fourFadeOut {
+    0%   { background: rgba(0,0,0,.35); }
+    75%  { background: rgba(0,0,0,.35); }
+    100% { background: rgba(0,0,0,0); }
+  }
+
+  /* ── OUT! / Wicket animation overlay ── */
+  #outOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9997;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    pointer-events: none;
+    background: rgba(0,0,0,.55);
+  }
+  #outOverlay.visible {
+    display: flex;
+    animation: outFadeOut 5s ease forwards;
+  }
+  .out-text {
+    font-family: 'Teko', sans-serif;
+    font-size: 9rem;
+    font-weight: 700;
+    color: var(--red);
+    text-shadow:
+      0 0 40px rgba(204,34,34,1),
+      0 0 80px rgba(204,34,34,.7),
+      0 4px 0 rgba(0,0,0,.6);
+    letter-spacing: 0.08em;
+    animation: outZoom 5s ease forwards;
+    user-select: none;
+    line-height: 1;
+  }
+  .out-wicket-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: #ffffff;
+    text-transform: uppercase;
+    text-shadow: 0 0 20px rgba(204,34,34,.8);
+    animation: outZoom 5s ease forwards;
+    margin-top: -12px;
+    opacity: 0;
+  }
+  #outOverlay.visible .out-wicket-name { opacity: 1; animation: outNameFade 5s ease forwards; }
+  @keyframes outNameFade {
+    0%   { opacity: 0; transform: translateY(10px); }
+    20%  { opacity: 1; transform: translateY(0); }
+    75%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes outZoom {
+    0%   { opacity: 0; transform: scale(0.3); }
+    12%  { opacity: 1; transform: scale(1.15); }
+    22%  { opacity: 1; transform: scale(1); }
+    75%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.3); }
+  }
+  @keyframes outFadeOut {
+    0%   { background: rgba(0,0,0,.55); }
+    75%  { background: rgba(0,0,0,.55); }
+    100% { background: rgba(0,0,0,0); }
+  }
+
+  /* ── Last Wicket display ── */
+  .last-wicket-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    background: rgba(204,34,34,.12);
+    border: 1px solid rgba(204,34,34,.35);
+    border-radius: 4px;
+    padding: 3px 10px;
+    min-width: 90px;
+    flex-shrink: 0;
+  }
+  .last-wicket-label {
+    font-size: 0.55rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--red);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .last-wicket-name {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-bright);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+    line-height: 1.2;
+  }
+  .last-wicket-score {
+    font-family: 'Teko', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #ff8888;
+    line-height: 1;
+    letter-spacing: 0.04em;
+  }
+  .last-wicket-badge.hidden { display: none; }
+
   /* ── MOBILE RESPONSIVE ── */
   @media screen and (max-width: 768px) {
     html, body { display: block; width: 100%; height: auto; padding: 0; margin: 0; font-size: 14px; }
@@ -334,19 +570,19 @@
       gap: 8px;
     }
 
-    /* Show team names inline on mobile instead of vertical */
-    .team-side { display: none !important; }
-
-    .batsman-section { padding: 0 !important; }
-    .batsman-row { justify-content: space-between !important; padding: 6px 8px !important; }
-    .bat-name { font-size: 0.85rem !important; max-width: 120px; }
-    .bat-runs { font-size: 1.2rem !important; min-width: 28px; }
-    .bat-balls { font-size: 0.7rem !important; }
+    .batsman-section { padding: 4px !important; flex-direction: column !important; gap: 4px !important; }
+    .batsman-row { padding: 5px 8px !important; }
+    .bat-name { font-size: 0.75rem !important; }
+    .bat-runs { font-size: 1.25rem !important; }
+    .bat-balls { font-size: 0.65rem !important; }
 
     .centre { padding: 6px 0 !important; }
     .big-score { font-size: 2.8rem !important; }
     .score-meta { flex-direction: column !important; gap: 4px; }
     .partnership-badge, .overs-text { font-size: 0.65rem !important; }
+
+    .win-team-name { font-size: 2.4rem !important; }
+    .win-result-line { font-size: 0.7rem !important; letter-spacing: 0.14em !important; }
 
     .bowler-col { flex-direction: row !important; justify-content: center; gap: 6px; padding: 0 !important; }
     .bowler-name { font-size: 0.85rem !important; }
@@ -356,30 +592,46 @@
 
     .bottom-row { flex-direction: column !important; align-items: center; gap: 8px; padding: 6px 8px !important; }
     .rr-label { font-size: 0.65rem !important; text-align: center !important; width: 100%; }
+    .last-wicket-badge { min-width: unset !important; width: 100%; flex-direction: row !important; justify-content: center; gap: 6px; padding: 4px 10px !important; }
+    .last-wicket-label { font-size: 0.55rem !important; }
+    .last-wicket-name  { font-size: 0.75rem !important; }
+    .last-wicket-score { font-size: 0.85rem !important; }
     .ball-dots-wrap { justify-content: center !important; flex-wrap: wrap !important; width: 100%; gap: 4px; }
     .ball-dot { width: 22px !important; height: 22px !important; font-size: 0.7rem !important; }
   }
 
   @media screen and (max-width: 480px) {
     .big-score { font-size: 2.4rem !important; }
-    .bat-name { max-width: 100px !important; }
+    .win-team-name { font-size: 2rem !important; }
+    .bat-name { max-width: 110px !important; }
     .ball-dot { width: 20px !important; height: 20px !important; font-size: 0.65rem !important; }
   }
 </style>
 </head>
 <body>
 
+<!-- SIX! overlay -->
+<div id="sixOverlay">
+  <span class="six-text">SIX!</span>
+</div>
+
+<!-- FOUR! overlay -->
+<div id="fourOverlay">
+  <span class="four-text">FOUR!</span>
+</div>
+
+<!-- OUT! overlay -->
+<div id="outOverlay">
+  <span class="out-text">OUT!</span>
+  <span class="out-wicket-name" id="outWicketName"></span>
+</div>
+
 <div class="scoreboard" id="scoreboard">
 
   <!-- ── Main row ── -->
   <div class="main-row">
 
-    <!-- Team A vertical label -->
-    <div class="team-side left" id="teamSideA">
-      <span class="team-side-name" id="teamSideAName">TEAM A</span>
-    </div>
-
-    <!-- Left: Batsmen -->
+    <!-- Left: Batsmen stacked rows -->
     <div class="batsman-section">
       <div class="batsman-row" id="bat1Row">
         <span class="bat-name" id="bat1Name">SURESH S</span>
@@ -394,25 +646,40 @@
     </div>
 
     <!-- Centre: match info + score -->
-    <div class="centre" style="grid-column: 3 / 6;">
-      <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;">
+    <div class="centre">
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;width:100%;">
 
         <!-- Teams label -->
         <div style="text-align:right;">
           <div class="vs-teams"><span id="team1">SAN</span> <span style="color:var(--purple-light)">V</span> <span id="team2">SAR</span></div>
         </div>
 
-        <!-- Big score block -->
+        <!-- Score block: normal score OR win display (mutually exclusive) -->
         <div style="text-align:center;">
-          <div class="big-score" id="totalScore">0-0</div>
-          <div class="score-meta">
-            <span class="partnership-badge" id="partnership">P2</span>
-            <span class="overs-text" id="oversDisplay">0.0 OVERS</span>
+
+          <!-- Normal score (shown when no winner) -->
+          <div id="scoreWrapper">
+            <div class="big-score" id="totalScore">0-0</div>
+            <div class="score-meta">
+              <span class="partnership-badge" id="partnership">P2</span>
+              <span class="overs-text" id="oversDisplay">0.0 OVERS</span>
+            </div>
+            <div class="target-banner" id="targetBanner">
+              TARGET <span class="target-num" id="targetNum">—</span>
+              &nbsp;·&nbsp; NEED <span class="target-num" id="targetNeed">—</span>
+            </div>
           </div>
-          <div class="target-banner" id="targetBanner">
-            TARGET <span class="target-num" id="targetNum">—</span>
-            &nbsp;·&nbsp; NEED <span class="target-num" id="targetNeed">—</span>
+
+          <!-- Win display (shown when a team wins) -->
+          <div id="winDisplay">
+            <div>
+              <span class="win-trophy">🏆</span>
+              <span class="win-team-name" id="winTeamName">TEAM</span>
+              <span class="win-trophy">🏆</span>
+            </div>
+            <div class="win-result-line" id="winResult">WON BY X WICKETS</div>
           </div>
+
         </div>
 
         <!-- Bowler -->
@@ -435,16 +702,17 @@
       </svg>
     </div>
 
-    <!-- Team B vertical label -->
-    <div class="team-side right" id="teamSideB">
-      <span class="team-side-name" id="teamSideBName">TEAM B</span>
-    </div>
-
   </div>
 
   <!-- ── Bottom row ── -->
   <div class="bottom-row">
     <div class="rr-label" id="runRate">RUN RATE 0.00</div>
+    <!-- Last Wicket -->
+    <div class="last-wicket-badge hidden" id="lastWicketBadge">
+      <span class="last-wicket-label">LAST WKT</span>
+      <span class="last-wicket-name" id="lastWicketName">—</span>
+      <span class="last-wicket-score" id="lastWicketScore">0 (0b)</span>
+    </div>
     <div class="ball-dots-wrap" id="ballDots">
       <span class="ball-dot ball-empty">·</span>
       <span class="ball-dot ball-empty">·</span>

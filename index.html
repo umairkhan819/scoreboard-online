@@ -38,6 +38,13 @@
       repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,.02) 40px);
   }
 
+  /* ── Desktop outer constraint — breathing room on wide screens ── */
+  .admin-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
   h1 {
     font-family: 'Barlow Condensed', sans-serif;
     font-size: 1.6rem;
@@ -46,7 +53,7 @@
     color: var(--accent);
     text-transform: uppercase;
     text-align: center;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   /* ── Status bar ── */
@@ -60,7 +67,7 @@
     font-weight: 600;
     color: var(--accent);
     letter-spacing: 0.05em;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     text-transform: uppercase;
     min-height: 38px;
   }
@@ -71,7 +78,7 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 14px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .card-title {
     font-family: 'Barlow Condensed', sans-serif;
@@ -89,7 +96,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
-  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .field-group label { font-size: 0.72rem; font-weight: 600; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
   .field-group input {
     background: var(--surface);
@@ -101,6 +108,9 @@
     font-size: 0.95rem;
     font-weight: 600;
     transition: border-color .2s;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
   .field-group input:focus { outline: none; border-color: var(--accent); }
 
@@ -274,7 +284,7 @@
     border: 2px solid var(--accent);
     border-radius: 12px;
     padding: 16px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     animation: slideIn .2s ease;
   }
   #extraRunPicker.hidden { display: none; }
@@ -333,6 +343,75 @@
   }
   #btn_cancel_extra:hover { border-color: var(--red); color: var(--red); }
 
+  /* ── New Bowler / New Batsman overlays — hidden by default, shown on demand ── */
+  .action-overlay {
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 12px;
+    animation: slideIn .2s ease;
+  }
+  .action-overlay.hidden { display: none; }
+
+  #newBowlerOverlay {
+    background: var(--surface);
+    border: 2px solid var(--green);
+  }
+  #newBatsmanOverlay {
+    background: var(--surface);
+    border: 2px solid var(--red);
+  }
+
+  .overlay-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .overlay-subtitle {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .overlay-confirm-btn {
+    width: 100%;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all .15s;
+  }
+  .overlay-confirm-btn.green-btn {
+    border: 2px solid var(--green);
+    background: rgba(34,197,94,.15);
+    color: var(--green);
+  }
+  .overlay-confirm-btn.red-btn {
+    border: 2px solid var(--red);
+    background: rgba(239,68,68,.15);
+    color: var(--red);
+  }
+  .overlay-cancel-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
   /* ── Stats tables ── */
   .stats-table {
     width: 100%;
@@ -359,36 +438,153 @@
   .stats-table tr:last-child td { border-bottom: none; }
   .stats-table tr:hover td { background: rgba(255,255,255,.02); }
 
-  /* ── Scoreboard link ── */
-  .open-link {
-    display: block;
-    text-align: center;
-    margin-top: 10px;
-    padding: 12px;
-    border-radius: 8px;
-    background: rgba(245,197,24,.08);
-    border: 1px dashed var(--accent);
-    color: var(--accent);
-    font-weight: 700;
-    font-size: 0.85rem;
-    letter-spacing: 0.1em;
-    text-decoration: none;
-    text-transform: uppercase;
-    transition: background .2s;
-  }
-  .open-link:hover { background: rgba(245,197,24,.15); }
-
   /* ── Scrollbar ── */
   ::-webkit-scrollbar { width: 6px; }
   ::-webkit-scrollbar-track { background: var(--bg); }
   ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── MOBILE RESPONSIVE ── */
+
+  /* ── Base responsive tweaks (all screens up to 860px) ── */
+  @media (max-width: 860px) {
+    .admin-wrap { padding: 0; }
+  }
+
+  /* ── Tablets and large phones (≤ 768px) ── */
+  @media (max-width: 768px) {
+    body { padding: 12px 10px; font-size: 15px; }
+
+    h1 { font-size: 1.4rem; margin-bottom: 12px; }
+
+    .admin-wrap { max-width: 100%; }
+
+    .card { padding: 12px; margin-bottom: 10px; }
+
+    /* Settings: keep 2 columns but tighter */
+    .settings-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-group input { padding: 9px 10px; font-size: 1rem; }
+
+    /* Run buttons: 4 per row, large tap targets */
+    .btn-group {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .run-btn { font-size: 1.4rem; padding: 20px 4px; border-radius: 10px; }
+
+    /* Extras: 2 per row */
+    .extra-group { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .extra-btn   { font-size: 1rem; padding: 16px 6px; border-radius: 10px; }
+
+    /* Extra run picker */
+    .extra-run-row { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .extra-run-btn { font-size: 1.3rem; padding: 16px 4px; border-radius: 10px; }
+    #btn_cancel_extra { padding: 12px; font-size: 0.95rem; }
+
+    /* Overs row: wrappable */
+    .overs-row { flex-wrap: wrap; gap: 8px; }
+    .overs-row input { width: 72px; padding: 9px 10px; }
+    .btn-set-overs { padding: 9px 16px; font-size: 0.9rem; }
+
+    /* On-strike toggle: bigger tap targets */
+    .bat-row { flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .bat-toggle { padding: 8px 22px; font-size: 0.95rem; }
+
+    /* Overlay inputs */
+    #newBowlerInput, #newBatsmanInput {
+      font-size: 1.1rem;
+      padding: 10px 12px;
+    }
+    .overlay-confirm-btn { padding: 14px; font-size: 1.05rem; }
+    .overlay-cancel-btn  { padding: 14px; font-size: 0.95rem; }
+
+    /* Stats tables */
+    .stats-table { font-size: 0.82rem; }
+    .stats-table th, .stats-table td { padding: 5px 5px; }
+
+    /* Status bar */
+    #status { font-size: 0.85rem; padding: 9px 12px; }
+
+    /* Target row */
+    #targetDisplay { font-size: 0.82rem; }
+  }
+
+  /* ── Small phones (≤ 480px) ── */
+  @media (max-width: 480px) {
+    body { padding: 10px 8px; font-size: 14px; }
+
+    h1 { font-size: 1.25rem; }
+
+    .card { padding: 10px; }
+
+    /* Settings: single column on small phones except batsman pair stays 2-col */
+    .settings-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    /* Team name fields full width individually */
+    .settings-grid .field-group:nth-child(1),
+    .settings-grid .field-group:nth-child(2) {
+      grid-column: span 1;
+    }
+
+    /* Run buttons: still 4-col but slightly smaller */
+    .btn-group { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .run-btn   { font-size: 1.25rem; padding: 18px 2px; }
+
+    /* Extras: 2-col */
+    .extra-group { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .extra-btn   { font-size: 0.95rem; padding: 14px 4px; }
+
+    /* Extra run picker: 4-col */
+    .extra-run-row { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .extra-run-btn { font-size: 1.15rem; padding: 14px 2px; }
+
+    /* Stats table: compact but readable */
+    .stats-table { font-size: 0.78rem; }
+    .stats-table th, .stats-table td { padding: 4px 3px; }
+  }
+
+  /* ── Tiny phones (≤ 360px / iPhone SE, small Androids) ── */
+  @media (max-width: 360px) {
+    body { padding: 8px 6px; }
+
+    h1 { font-size: 1.1rem; letter-spacing: 0.08em; }
+
+    .card { padding: 8px; }
+
+    /* Run buttons: keep 4-col, tighten padding */
+    .btn-group { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .run-btn   { font-size: 1.1rem; padding: 16px 2px; }
+
+    /* Extras: 2-col */
+    .extra-btn { font-size: 0.88rem; padding: 12px 3px; }
+
+    /* Extra run picker */
+    .extra-run-row { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .extra-run-btn { font-size: 1rem; padding: 12px 2px; }
+
+    /* Settings: always 1 column */
+    .settings-grid { grid-template-columns: 1fr !important; }
+
+    .bat-toggle { padding: 8px 14px; font-size: 0.88rem; }
+
+    .overs-row input { width: 64px; }
+
+    .stats-table { font-size: 0.74rem; }
+    .stats-table th, .stats-table td { padding: 4px 2px; }
+  }
 </style>
 </head>
 <body>
 
+<div class="admin-wrap">
+
 <h1>🏏 Cricket Admin</h1>
 
 <div id="status">Ready — make your first delivery</div>
+
+<!-- ══════════════════════════════════════════
+     OVERLAY PANELS — shown only when needed
+     (hidden by default via .hidden class)
+════════════════════════════════════════════ -->
 
 <!-- Extra run picker -->
 <div id="extraRunPicker" class="hidden">
@@ -405,65 +601,36 @@
   <button id="btn_cancel_extra">✕ Cancel</button>
 </div>
 
-<!-- New bowler overlay -->
-<div id="newBowlerOverlay" class="hidden" style="
-  background: var(--surface); border: 2px solid var(--green);
-  border-radius: 12px; padding: 18px; margin-bottom: 14px; animation: slideIn .2s ease;">
-  <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:800;
-    color:var(--green);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">
-    ⚡ Over Complete — New Bowler
-  </div>
-  <div style="font-size:0.78rem;color:var(--muted);font-weight:600;letter-spacing:0.06em;margin-bottom:12px;">
-    Strike rotated. Enter the new bowler's name to continue.
-    (Re-enter a previous bowler's name to restore their figures.)
-  </div>
+<!-- New bowler overlay (shown after over completes or innings change) -->
+<div id="newBowlerOverlay" class="action-overlay hidden">
+  <div class="overlay-title" style="color:var(--green);">⚡ Over Complete — New Bowler</div>
+  <div class="overlay-subtitle">Strike rotated. Enter the new bowler's name to continue. (Re-enter a previous bowler's name to restore their figures.)</div>
   <div class="field-group" style="margin-bottom:10px;">
     <label>New Bowler Name</label>
     <input type="text" id="newBowlerInput" placeholder="e.g. RAVI KUMAR"
       style="font-size:1.1rem;text-transform:uppercase;" />
   </div>
-  <button onclick="confirmNewBowler()" style="
-    width:100%;font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:800;
-    letter-spacing:0.1em;padding:12px;border-radius:8px;border:2px solid var(--green);
-    background:rgba(34,197,94,.15);color:var(--green);cursor:pointer;
-    text-transform:uppercase;transition:all .15s;">
-    ✓ Confirm New Bowler
-  </button>
+  <button onclick="confirmNewBowler()" class="overlay-confirm-btn green-btn">✓ Confirm New Bowler</button>
 </div>
 
-<!-- New batsman overlay -->
-<div id="newBatsmanOverlay" class="hidden" style="
-  background: var(--surface); border: 2px solid var(--red);
-  border-radius: 12px; padding: 18px; margin-bottom: 14px; animation: slideIn .2s ease;">
-  <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:800;
-    color:var(--red);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">
-    🔴 Wicket — New Batsman
-  </div>
-  <div style="font-size:0.78rem;color:var(--muted);font-weight:600;letter-spacing:0.06em;margin-bottom:12px;">
-    Batsman dismissed. Enter the incoming batsman's name.
-  </div>
+<!-- New batsman overlay (shown after wicket) -->
+<div id="newBatsmanOverlay" class="action-overlay hidden">
+  <div class="overlay-title" style="color:var(--red);">🔴 Wicket — New Batsman</div>
+  <div class="overlay-subtitle">Batsman dismissed. Enter the incoming batsman's name.</div>
   <div class="field-group" style="margin-bottom:10px;">
     <label>Incoming Batsman</label>
     <input type="text" id="newBatsmanInput" placeholder="e.g. ROHIT K"
       style="font-size:1.1rem;text-transform:uppercase;" />
   </div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-    <button id="btn_cancel_batsman" style="
-      font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;
-      letter-spacing:0.12em;padding:12px;border-radius:8px;border:1px solid var(--border);
-      background:transparent;color:var(--muted);cursor:pointer;text-transform:uppercase;">
-      ✕ Cancel
-    </button>
-    <button id="btn_confirm_batsman" style="
-      font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:800;
-      letter-spacing:0.1em;padding:12px;border-radius:8px;border:2px solid var(--red);
-      background:rgba(239,68,68,.15);color:var(--red);cursor:pointer;text-transform:uppercase;">
-      ✓ Confirm
-    </button>
+    <button id="btn_cancel_batsman" class="overlay-cancel-btn">✕ Cancel</button>
+    <button id="btn_confirm_batsman" class="overlay-confirm-btn red-btn">✓ Confirm</button>
   </div>
 </div>
 
-<!-- ── Settings ── -->
+<!-- ══════════════════════════════════════════
+     MATCH SETTINGS CARD
+════════════════════════════════════════════ -->
 <div class="card">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
     <div class="card-title" style="margin-bottom:0">Match Settings</div>
@@ -477,19 +644,19 @@
   </div>
 
   <div class="settings-grid">
-    <div class="field-group">
+    <div class="field-group" style="grid-column:1">
       <label>Team 1 (Batting)</label>
       <input type="text" class="editable-name" data-field="team1" value="SAN" />
     </div>
-    <div class="field-group">
-      <label>Team 2</label>
+    <div class="field-group" style="grid-column:2">
+      <label>Team 2 (Bowling)</label>
       <input type="text" class="editable-name" data-field="team2" value="SAR" />
     </div>
-    <div class="field-group">
+    <div class="field-group" style="grid-column:1">
       <label>Batsman 1</label>
       <input type="text" class="editable-name" data-field="batsman1" value="SURESH S" />
     </div>
-    <div class="field-group">
+    <div class="field-group" style="grid-column:2">
       <label>Batsman 2</label>
       <input type="text" class="editable-name" data-field="batsman2" value="KAMLESH S" />
     </div>
@@ -514,8 +681,11 @@
   </div>
 </div>
 
-<!-- ── Run buttons ── -->
+<!-- ══════════════════════════════════════════
+     MAIN SCORING CONTROLS
+════════════════════════════════════════════ -->
 <div id="mainButtons">
+
   <div class="card">
     <div class="card-title">Runs (Legal Delivery)</div>
     <div class="btn-group">
@@ -545,9 +715,12 @@
     <div class="card-title">Danger Zone</div>
     <button class="extra-btn" id="btn_RESET" style="width:100%">⚠ Reset Match</button>
   </div>
+
 </div>
 
-<!-- ── Dismissed Batsmen Log ── -->
+<!-- ══════════════════════════════════════════
+     STATS TABLES
+════════════════════════════════════════════ -->
 <div class="card">
   <div class="card-title">🔴 Dismissed Batsmen</div>
   <table class="stats-table">
@@ -557,15 +730,15 @@
         <th>Runs</th>
         <th>Balls</th>
         <th>Out at</th>
+        <th>Status</th>
       </tr>
     </thead>
     <tbody id="dismissedBody">
-      <tr><td colspan="4" style="color:var(--muted);text-align:center;padding:8px;font-size:0.8rem;">No dismissals yet</td></tr>
+      <tr><td colspan="5" style="color:var(--muted);text-align:center;padding:8px;font-size:0.8rem;">No dismissals yet</td></tr>
     </tbody>
   </table>
 </div>
 
-<!-- ── Bowler Stats Log ── -->
 <div class="card">
   <div class="card-title">🎳 Bowler Figures</div>
   <table class="stats-table">
@@ -583,7 +756,7 @@
   </table>
 </div>
 
-<a class="open-link" href="scoreboard.html" target="_blank">↗ Open Scoreboard in New Tab</a>
+</div><!-- /.admin-wrap -->
 
 <script src="admin.js"></script>
 </body>

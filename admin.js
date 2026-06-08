@@ -101,17 +101,22 @@ function renderDismissedBatsmen() {
   if (!tbody) return;
   const list = state.dismissedBatsmen || [];
   if (list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:8px;font-size:0.8rem;">No dismissals yet</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:8px;font-size:0.8rem;">No dismissals yet</td></tr>';
     return;
   }
-  tbody.innerHTML = list.map(b => `
+  tbody.innerHTML = list.map(b => {
+    const statusColor = b.status === 'Not Out' ? 'var(--green)' : 'var(--red)';
+    const statusText  = b.status || 'Out';
+    return `
     <tr>
       <td>${b.name}</td>
       <td style="color:var(--accent);font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;">${b.runs}</td>
       <td style="color:var(--muted)">${b.balls}</td>
       <td style="color:var(--muted);font-size:0.8rem;">${b.over}</td>
+      <td style="color:${statusColor};font-size:0.8rem;font-weight:700;">${statusText}</td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function renderCompletedBowlers() {
@@ -152,19 +157,48 @@ function checkOverComplete() {
 }
 
 function handleInningsEnd() {
+  // ── Record not-out batsmen before innings transitions ─────────────────
+  function recordNotOutBatsmen() {
+    const batters = [state.batsman1, state.batsman2];
+    batters.forEach(b => {
+      if (!b || !b.name) return;
+      // Only record if batsman actually took strike (has balls faced, or has runs)
+      const alreadyDismissed = (state.dismissedBatsmen || []).some(d => d.name === b.name);
+      if (!alreadyDismissed) {
+        state.dismissedBatsmen.push({
+          name:   b.name,
+          runs:   b.runs,
+          balls:  b.balls,
+          over:   overs(state.balls),
+          status: 'Not Out',
+        });
+      }
+    });
+  }
+
   if (state.inning === 1) {
     // Save 1st innings score as target
     const firstInningsScore = state.score;
+    recordNotOutBatsmen();
     setStatus(`1st Innings complete — ${firstInningsScore} all done. Starting 2nd innings…`, 'var(--orange)');
     setTimeout(() => {
       startSecondInnings(firstInningsScore + 1);
     }, 1200);
   } else {
     // 2nd innings over-limit reached
-    const result = state.score >= state.target
-      ? `${state.team2} won!`
-      : `${state.team1} won by ${state.target - state.score - 1} runs!`;
+    recordNotOutBatsmen();
+    const margin = state.target - state.score - 1;
+    let result;
+    if (state.score >= state.target) {
+      result = `${state.team1} won!`;
+    } else if (margin === 0) {
+      result = 'Match drawn!';
+    } else {
+      result = `${state.team2} won by ${margin} run${margin !== 1 ? 's' : ''}!`;
+    }
     setStatus(`Match over — ${result}`, 'var(--green)');
+    pushState();
+    syncUI();
   }
 }
 
@@ -254,10 +288,11 @@ function handleWicket() {
   const slot = state.activeBatsman === 1 ? 'batsman1' : 'batsman2';
   const dismissed = state[slot];
   state.dismissedBatsmen.push({
-    name:  dismissed.name,
-    runs:  dismissed.runs,
-    balls: dismissed.balls,
-    over:  overs(state.balls),
+    name:   dismissed.name,
+    runs:   dismissed.runs,
+    balls:  dismissed.balls,
+    over:   overs(state.balls),
+    status: 'Out',
   });
 
   state.score++;   // 1 run for wicket ball (dot is 0 by default — only add if needed)
